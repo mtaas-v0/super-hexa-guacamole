@@ -29,12 +29,12 @@ jobs:
       - name: List available tags and switch to one
         run: |
           # List all local tags (sorted by newest version)
-          ls -l 
+          ls
           git tag -l 
           # --sort=-v:refname
 
           # Switch to a specific tag (replace v1.0.0 with your tag or variable)
-          git checkout tags/v0.102.3290.0
+          # git checkout tags/v0.102.3290.0
           
       - name: Setup .NET SDK from global.json
         uses: actions/setup-dotnet@v4
