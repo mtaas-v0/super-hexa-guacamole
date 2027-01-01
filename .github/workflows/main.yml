@@ -11,14 +11,18 @@ jobs:
     env:
       PLATFORM: x64
       CONFIGURATION: Release
+      
+      GIT_TRACE: 1
+      # GIT_CURL_VERBOSE: 1 # not-safe for public ci run
 
     steps:
       - name: Checkout PowerToys (Last .NET 10 Tag)
         uses: actions/checkout@v5
         with:
           repository: microsoft/PowerToys
-          ref: v0.102.3290.0
+          ref: refs/tags/v0.102.3290.0
           submodules: recursive
+          token: ""
           fetch-depth: 1
 
       - name: Setup .NET SDK from global.json
