@@ -14,7 +14,7 @@ jobs:
 
     steps:
       - name: Checkout PowerToys (Last .NET 10 Tag)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: microsoft/PowerToys
           ref: v0.102.3290.0
