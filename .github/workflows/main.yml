@@ -22,7 +22,7 @@ jobs:
             git config --system core.longpaths true
             Get-ChildItem -Path . -Force | Remove-Item -Recurse -Force
             # git -c credential.helper= -c http.extraheader= ls-remote --tags https://github.com/microsoft/PowerToys
-            git -c credential.helper= -c http.extraheader= clone --branch /refs/tags/v0.102.3290.0 --depth 1  https://github.com/microsoft/PowerToys .
+            git -c credential.helper= -c http.extraheader= clone --branch refs/tags/v0.102.3290.0 --depth 1  https://github.com/microsoft/PowerToys .
             git -c credential.helper= -c http.extraheader= submodule update --init --recursive
 
       - name: Setup .NET SDK from global.json
