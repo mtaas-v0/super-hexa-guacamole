@@ -17,10 +17,10 @@ jobs:
 
     steps:
       - name: Checkout PowerToys (Last .NET 10 Tag)
-        uses: actions/checkout@v5
+        uses: actions/checkout@v6
         with:
           repository: microsoft/PowerToys
-          ref: refs/tags/v0.102.3290.0
+          ref: v0.102.3290.0
           submodules: recursive
 #          token: "" #input-required
           fetch-depth: 1
