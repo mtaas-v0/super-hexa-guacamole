@@ -1,0 +1,54 @@
+name: Build Classic PowerToys Run
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-launcher:
+    runs-on: windows-latest
+    env:
+      PLATFORM: x64
+      CONFIGURATION: Release
+
+    steps:
+      - name: Checkout PowerToys (Last .NET 10 Tag)
+        uses: actions/checkout@v4
+        with:
+          repository: microsoft/PowerToys
+          ref: v0.102.3290.0
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Setup .NET SDK from global.json
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: ./global.json
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Restore NuGet Packages
+        run: |
+          msbuild src\modules\launcher\PowerLauncher\PowerLauncher.csproj /t:Restore /p:Platform=${{ env.PLATFORM }} /p:Configuration=${{ env.CONFIGURATION }}
+          Get-ChildItem src\modules\launcher\Plugins -Filter *.csproj -Recurse | ForEach-Object {
+            msbuild $_.FullName /t:Restore /p:Platform=${{ env.PLATFORM }} /p:Configuration=${{ env.CONFIGURATION }}
+          }
+
+      - name: Build PowerLauncher & Built-in Plugins
+        run: |
+          msbuild src\modules\launcher\PowerLauncher\PowerLauncher.csproj /p:Platform=${{ env.PLATFORM }} /p:Configuration=${{ env.CONFIGURATION }} /m
+          Get-ChildItem src\modules\launcher\Plugins -Filter *.csproj -Recurse | ForEach-Object {
+            msbuild $_.FullName /p:Platform=${{ env.PLATFORM }} /p:Configuration=${{ env.CONFIGURATION }} /m
+          }
+
+      - name: Upload Compiled Launcher Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PowerToys-Run-Classic-x64
+          path: |
+            x64\Release\**\*PowerLauncher*
+            x64\Release\**\Plugins\**\*
+            x64\Release\**\*.dll
+          if-no-files-found: error
