@@ -22,7 +22,9 @@ jobs:
           repository: microsoft/PowerToys
 #          ref: tags/v0.102.3290.0
           submodules: recursive
-          fetch-depth: 1
+          fetch-depth: 1 
+          # Required so tags are downloaded locally without fetching full commit history
+          fetch-tags: true 
 
       - name: List available tags and switch to one
         run: |
@@ -40,6 +42,20 @@ jobs:
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v2
 
+      - name: Install vcpkg dependencies with retry
+        shell: pwsh
+        run: |
+          $vcpkg = "C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\vcpkg\vcpkg.exe"
+          for ($i = 1; $i -le 3; $i++) {
+            & $vcpkg install --triplet x64-windows
+            if ($LASTEXITCODE -eq 0) { break }
+            Write-Warning "vcpkg install failed (attempt $i/3). Clearing registry cache and retrying..."
+            Remove-Item -Recurse -Force "$env:LOCALAPPDATA\vcpkg\registries" -ErrorAction SilentlyContinue
+            Start-Sleep -Seconds 10
+          }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      
+          
       - name: Restore NuGet Packages
         run: |
           msbuild src\modules\launcher\PowerLauncher\PowerLauncher.csproj /t:Restore /p:Platform=${{ env.PLATFORM }} /p:Configuration=${{ env.CONFIGURATION }}
