@@ -22,7 +22,7 @@ jobs:
           repository: microsoft/PowerToys
           ref: refs/tags/v0.102.3290.0
           submodules: recursive
-          token: ""
+#          token: "" #input-required
           fetch-depth: 1
 
       - name: Setup .NET SDK from global.json
