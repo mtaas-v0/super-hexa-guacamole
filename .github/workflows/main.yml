@@ -17,13 +17,11 @@ jobs:
 
     steps:
       - name: Checkout PowerToys (Last .NET 10 Tag)
-        uses: actions/checkout@v6
-        with:
-          repository: microsoft/PowerToys
-          ref: v0.102.3290.0
-          submodules: recursive
-#          token: "" #input-required
-          fetch-depth: 1
+        shell: pwsh
+        run: |
+            git config --system core.longpaths true
+            Get-ChildItem -Path . -Force | Remove-Item -Recurse -Force
+            git clone --branch v0.102.3290.0 --depth 1 --recurse-submodules --shallow-submodules https://github.com/microsoft/PowerToys .
 
       - name: Setup .NET SDK from global.json
         uses: actions/setup-dotnet@v4
